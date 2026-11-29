@@ -126,6 +126,10 @@
         .tile-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .tile-media.contain { background: #fff; }
         .tile-media.contain img { object-fit: contain; padding: 0.75rem; }
+        .tile-media.talla-zoom { background: #fff; }
+        .tile-media.talla-zoom img { object-fit: cover; object-position: 0 0; transform: scale(1.35); transform-origin: 18% 12%; }
+        .tile-media.sa-fit { background: linear-gradient(90deg, #fdfdfd, #e5e5e7); display: flex; align-items: center; }
+        .tile-media.sa-fit img { object-fit: contain; height: auto; }
         .tile-media.metric { display: flex; flex-direction: column; justify-content: center; padding: 1.5rem; color: #fff; background: linear-gradient(135deg, #0b3d91, #1a73e8); border-right: none; }
         .tile-media.metric { position: relative; }
         .tile-media.metric .metric-bg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.22; pointer-events: none; }
@@ -180,6 +184,8 @@
 
         .tile-media.partner { background: linear-gradient(135deg, #4d148c, #1a73e8); }
         .tile-media.dimmed { background: linear-gradient(135deg, #3c4043, #6b7a8f); }
+        .tile-media.drone-bg { background: linear-gradient(180deg, rgba(32,33,36,0.55) 0%, rgba(32,33,36,0.88) 100%), url('images/drone_wing_fedex.png') 60% 30% / cover no-repeat; }
+        .tile-media.drone-bg > * { text-shadow: 0 1px 6px rgba(0,0,0,0.45); }
         .partner-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-bottom: 0.9rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2px; }
         .partner-name { white-space: nowrap; padding: 0.2rem 0.5rem; border-radius: 6px; background: rgba(255,255,255,0.16); }
         .partner-x { opacity: 0.7; }
@@ -392,14 +398,6 @@
                 <button class="filter-btn era-btn era-2001" data-era-filter="2001"><strong class="era-name">FedEx</strong><span class="era-yrs">2001&ndash;2015</span><span class="count"></span></button>
             </div>
         </div>
-        <div class="filter-row" role="group" aria-label="Filter by outcome">
-            <span class="filter-label">Outcome</span>
-            <button class="filter-btn active" data-filter="all">All<span class="count"></span></button>
-            <button class="filter-btn" data-filter="launched">Launched<span class="count"></span></button>
-            <button class="filter-btn" data-filter="building">Building<span class="count"></span></button>
-            <button class="filter-btn" data-filter="explored">Explored<span class="count"></span></button>
-            <button class="filter-btn" data-filter="wound-down">Paused or Killed<span class="count"></span></button>
-        </div>
 
         <div class="explore-grid">
             <div class="explore-tile featured" data-status="launched" data-era="2020" data-tier="key">
@@ -551,7 +549,7 @@
             </div>
 
             <div class="explore-tile featured" data-status="launched" data-era="2016" data-tier="key">
-                <div class="tile-media"><img src="images/Talla_1.png" alt="Talla analytics dashboard" loading="lazy" style="object-position: left top;"></div>
+                <div class="tile-media talla-zoom"><img src="images/Talla_chat.png" alt="Talla AI assistant answering an employee question with a verified knowledge article" loading="lazy"></div>
                 <div class="tile-body">
                     <div class="tile-top"><div class="tile-icon"><svg class="ico"><use href="#i-users"/></svg></div><span class="status launched">Acquired</span></div>
                     <div class="tile-era">Talla &middot; 2016&ndash;2018</div>
@@ -570,7 +568,7 @@
             </div>
 
             <div class="explore-tile featured" data-era="2001" data-status="launched" data-tier="key">
-                <div class="tile-media"><img src="images/SenseAware_1.png" alt="SenseAware platform and tracking device" loading="lazy"></div>
+                <div class="tile-media sa-fit"><img src="images/SenseAware_1.png" alt="SenseAware platform and tracking device" loading="lazy"></div>
                 <div class="tile-body">
                     <div class="tile-top"><div class="tile-icon"><svg class="ico"><use href="#i-pulse"/></svg></div><span class="status launched">Launched</span></div>
                     <div class="tile-era">FedEx &middot; 2008&ndash;2015</div>
@@ -747,7 +745,7 @@
                 <p>A corporate venture arm to invest in emerging startups. Killed before launch.</p>
             </div>
             <div class="explore-tile featured" data-era="2001" data-later="fedex" data-status="wound-down" data-tier="key">
-                <div class="tile-media metric dimmed"><div class="metric-big">2014</div><div class="metric-lbl">Drone delivery explored at FedEx Labs</div><div class="metric-tag">Paused &middot; FedEx later flew with Wing</div></div>
+                <div class="tile-media metric dimmed drone-bg"><div class="metric-big">2014</div><div class="metric-lbl">Drone delivery explored at FedEx Labs</div><div class="metric-tag">Paused &middot; FedEx later flew with Wing</div></div>
                 <div class="tile-body">
                     <div class="tile-top"><div class="tile-icon"><svg class="ico"><use href="#i-drone"/></svg></div><span class="status wound-down">Paused</span></div>
                     <div class="tile-era">FedEx &middot; 2008&ndash;2015</div>
@@ -1063,29 +1061,22 @@
     (function () {
         var tiles = [].slice.call(document.querySelectorAll('.explore-tile'));
         var viewBtns = [].slice.call(document.querySelectorAll('[data-view]'));
-        var statusBtns = [].slice.call(document.querySelectorAll('[data-filter]'));
         var eraBtns = [].slice.call(document.querySelectorAll('[data-era-filter]'));
         var more = document.getElementById('view-more');
-        var state = { view: 'key', status: 'all', era: 'all' };
-        function match(t, view, status, era) {
-            return (view === 'all' || t.dataset.tier === view) && (status === 'all' || t.dataset.status === status) && (era === 'all' || t.dataset.era === era);
+        var state = { view: 'key', era: 'all' };
+        function match(t, view, era) {
+            return (view === 'all' || t.dataset.tier === view) && (era === 'all' || t.dataset.era === era);
         }
-        function count(view, status, era) { return tiles.filter(function (t) { return match(t, view, status, era); }).length; }
+        function count(view, era) { return tiles.filter(function (t) { return match(t, view, era); }).length; }
         function render() {
-            if (!count(state.view, state.status, state.era)) { state.status = 'all'; state.era = 'all'; }
-            tiles.forEach(function (t) { t.hidden = !match(t, state.view, state.status, state.era); });
+            if (!count(state.view, state.era)) { state.era = 'all'; }
+            tiles.forEach(function (t) { t.hidden = !match(t, state.view, state.era); });
             viewBtns.forEach(function (b) {
                 b.classList.toggle('active', b.dataset.view === state.view);
-                b.querySelector('.count').textContent = count(b.dataset.view, 'all', 'all');
-            });
-            statusBtns.forEach(function (b) {
-                var n = count(state.view, b.dataset.filter, state.era);
-                b.classList.toggle('active', b.dataset.filter === state.status);
-                b.hidden = !n;
-                b.querySelector('.count').textContent = n;
+                b.querySelector('.count').textContent = count(b.dataset.view, 'all');
             });
             eraBtns.forEach(function (b) {
-                var n = count(state.view, state.status, b.dataset.eraFilter);
+                var n = count(state.view, b.dataset.eraFilter);
                 b.classList.toggle('active', b.dataset.eraFilter === state.era);
                 b.hidden = !n;
                 b.querySelector('.count').textContent = n;
@@ -1094,9 +1085,8 @@
             document.getElementById('view-name').textContent = { key: 'the top 10', more: 'more highlights', explore: 'early explorations', incremental: 'incremental work', personal: 'personal projects' }[state.view] || '';
             document.getElementById('view-total').textContent = tiles.length;
         }
-        viewBtns.forEach(function (b) { b.addEventListener('click', function () { state.view = b.dataset.view; state.status = 'all'; state.era = 'all'; render(); }); });
+        viewBtns.forEach(function (b) { b.addEventListener('click', function () { state.view = b.dataset.view; state.era = 'all'; render(); }); });
         document.querySelector('[data-view-jump]').addEventListener('click', function () { state.view = 'all'; render(); });
-        statusBtns.forEach(function (b) { b.addEventListener('click', function () { state.status = b.dataset.filter; render(); }); });
         eraBtns.forEach(function (b) { b.addEventListener('click', function () { state.era = b.dataset.eraFilter; render(); }); });
         render();
     })();
